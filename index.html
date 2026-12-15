@@ -4,359 +4,170 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DOORSion</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background: #080504;
-      color: #f5ebd6;
-      font-family: 'Oswald', sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 24px 20px;
-      overflow-x: hidden;
-    }
-
-    #bgCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -1;
-    }
-
-    .topbar {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.95rem;
-      letter-spacing: 1px;
-      color: #c4b299;
-      text-transform: uppercase;
-      text-shadow: 0 2px 6px #000;
-    }
-
-    .topbar strong {
-      color: #d4af37;
-    }
-
-    .hub {
-      width: 100%;
-      max-width: 440px;
-      text-align: center;
-      margin: auto 0;
-    }
-
-    .eyebrow {
-      color: #d4af37;
-      font-size: 0.95rem;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      margin-bottom: 4px;
-      text-shadow: 0 2px 8px #000;
-    }
-
-    h1 {
-      font-size: 4.5rem;
-      font-weight: 700;
-      letter-spacing: 4px;
-      line-height: 1;
-      color: #f5ebd6;
-      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.95);
-      margin-bottom: 10px;
-    }
-
-    h1 span {
-      color: #d4af37;
-    }
-
-    .subtitle {
-      color: #c4b299;
-      font-size: 1.05rem;
-      font-weight: 300;
-      letter-spacing: 0.5px;
-      margin-bottom: 32px;
-      text-shadow: 0 2px 8px #000;
-    }
-
-    .menu {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    button {
-      width: 100%;
-      font-family: 'Oswald', sans-serif;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:hover {
-      transform: translateY(-2px);
-    }
-
-    .btn-play {
-      background: #d4af37;
-      color: #0e0a08;
-      border: none;
-      padding: 16px 20px;
-      font-size: 1.4rem;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7);
-    }
-
-    .btn-play:hover {
-      background: #e3bf49;
-    }
-
-    .btn-mode {
-      background: rgba(18, 13, 10, 0.88);
-      color: #f5ebd6;
-      border: 1px solid #4a3728;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      text-align: left;
-      backdrop-filter: blur(4px);
-    }
-
-    .btn-mode:hover {
-      border-color: #d4af37;
-      background: rgba(32, 23, 17, 0.95);
-    }
-
-    .mode-title {
-      font-size: 1.15rem;
-      font-weight: 600;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .mode-desc {
-      font-size: 0.9rem;
-      font-weight: 300;
-      color: #a6957c;
-    }
-
-    .footer {
-      width: 100%;
-      max-width: 520px;
-      text-align: center;
-      font-size: 0.85rem;
-      font-weight: 300;
-      letter-spacing: 1px;
-      color: #8a7860;
-      text-transform: uppercase;
-      text-shadow: 0 2px 6px #000;
-    }
-
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .modal.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: #18120e;
-      border: 1px solid #d4af37;
-      border-radius: 10px;
-      max-width: 400px;
-      width: 100%;
-      padding: 24px;
-      text-align: left;
-    }
-
-    .modal-box h2 {
-      color: #d4af37;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-
-    .modal-box ul {
-      padding-left: 18px;
-      color: #a6957c;
-      font-weight: 300;
-    }
-
-    .modal-box li {
-      margin-bottom: 8px;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #080504; color: #f5ebd6; font-family: 'Oswald', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 24px 20px; overflow-x: hidden; }
+    #bgCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+    .topbar { width: 100%; max-width: 520px; display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; letter-spacing: 1px; color: #c4b299; text-transform: uppercase; text-shadow: 0 2px 6px #000; }
+    .topbar strong { color: #d4af37; }
+    .hub { width: 100%; max-width: 440px; text-align: center; margin: auto 0; }
+    .eyebrow { color: #d4af37; font-size: 0.95rem; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 4px; text-shadow: 0 2px 8px #000; }
+    h1 { font-size: 4.5rem; font-weight: 700; letter-spacing: 4px; line-height: 1; color: #f5ebd6; text-shadow: 0 6px 28px rgba(0,0,0,0.95); margin-bottom: 10px; }
+    h1 span { color: #d4af37; }
+    .subtitle { color: #c4b299; font-size: 1.05rem; font-weight: 300; letter-spacing: 0.5px; margin-bottom: 32px; text-shadow: 0 2px 8px #000; }
+    .menu { display: flex; flex-direction: column; gap: 10px; }
+    button { width: 100%; font-family: 'Oswald', sans-serif; border-radius: 8px; cursor: pointer; transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease; }
+    button:hover { transform: translateY(-2px); }
+    .btn-play { background: #d4af37; color: #0e0a08; border: none; padding: 16px 20px; font-size: 1.4rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; box-shadow: 0 8px 25px rgba(0,0,0,0.7); }
+    .btn-play:hover { background: #e3bf49; }
+    .btn-mode { background: rgba(18,13,10,0.88); color: #f5ebd6; border: 1px solid #4a3728; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; text-align: left; backdrop-filter: blur(4px); }
+    .btn-mode:hover { border-color: #d4af37; background: rgba(32,23,17,0.95); }
+    .mode-title { font-size: 1.15rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+    .mode-desc { font-size: 0.9rem; font-weight: 300; color: #a6957c; }
+    .footer { width: 100%; max-width: 520px; text-align: center; font-size: 0.85rem; font-weight: 300; letter-spacing: 1px; color: #8a7860; text-transform: uppercase; text-shadow: 0 2px 6px #000; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; padding: 20px; }
+    .modal.open { display: flex; }
+    .modal-box { background: #18120e; border: 1px solid #d4af37; border-radius: 10px; max-width: 400px; width: 100%; padding: 24px; text-align: left; }
+    .modal-box h2 { color: #d4af37; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+    .modal-box ul { padding-left: 18px; color: #a6957c; font-weight: 300; }
+    .modal-box li { margin-bottom: 8px; }
   </style>
 </head>
 <body>
-
   <canvas id="bgCanvas"></canvas>
-
   <header class="topbar">
     <span>Daily <strong>#1</strong></span>
     <span>Next in <strong id="countdown">00:00:00</strong></span>
     <span>Streak <strong id="streakCount">0</strong></span>
   </header>
-
   <main class="hub">
     <div class="eyebrow">Roblox DOORS</div>
     <h1>DOORS<span>ION</span></h1>
-    <p class="subtitle">Seven prompts. Rare answers score higher.</p>
-
+    <p class="subtitle">Seven prompts. Advance up to 10 doors per answer.</p>
     <div class="menu">
       <button class="btn-play" id="playBtn">Play</button>
-
-      <button class="btn-mode" id="unlimitedBtn">
-        <span class="mode-title">Unlimited</span>
-        <span class="mode-desc">Practice without waiting</span>
-      </button>
-
-      <button class="btn-mode" id="archiveBtn">
-        <span class="mode-title">Archive</span>
-        <span class="mode-desc">Previous daily runs</span>
-      </button>
-
-      <button class="btn-mode" id="howToBtn">
-        <span class="mode-title">How to Play</span>
-        <span class="mode-desc">Rules and scoring</span>
-      </button>
+      <button class="btn-mode" id="unlimitedBtn"><span class="mode-title">Unlimited</span><span class="mode-desc">Practice without waiting</span></button>
+      <button class="btn-mode" id="archiveBtn"><span class="mode-title">Archive</span><span class="mode-desc">Previous daily runs</span></button>
+      <button class="btn-mode" id="howToBtn"><span class="mode-title">How to Play</span><span class="mode-desc">Rules and scoring</span></button>
     </div>
   </main>
-
-  <footer class="footer">
-    <span id="todayDate"></span>
-  </footer>
-
+  <footer class="footer"><span id="todayDate"></span></footer>
   <div class="modal" id="howToModal">
     <div class="modal-box">
       <h2>How to Play</h2>
       <ul>
         <li>Answer 7 prompts based on Roblox DOORS.</li>
-        <li>Type any valid answer that fits the category.</li>
-        <li>Rarer answers give higher scores.</li>
+        <li>Obvious answers advance 1 door; rare answers advance up to 10 doors.</li>
+        <li>Every 10 doors enters a new floor.</li>
       </ul>
     </div>
   </div>
-
   <script>
     const canvas = document.getElementById('bgCanvas');
     const ctx = canvas.getContext('2d');
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     window.addEventListener('resize', resize);
     resize();
 
-    function drawRoom(time) {
-      const w = canvas.width;
-      const h = canvas.height;
-      const cx = w / 2;
-      const cy = h * 0.48;
-      const flicker = 0.92 + Math.sin(time * 0.005) * 0.05 + Math.cos(time * 0.013) * 0.03;
+    const floors = [
+      { name: 'BACKDOOR', wall: '#1f160d', trim: '#593c1f', floor: '#120c07', light: 'rgba(255,175,60,0.14)', door: '#362312', plaque: '#ffb347' },
+      { name: 'HOTEL', wall: '#24140e', trim: '#6e4726', floor: '#140a07', light: 'rgba(212,175,55,0.14)', door: '#3d2214', plaque: '#d4af37' },
+      { name: 'ARCHIVES', wall: '#141c17', trim: '#3d4f3e', floor: '#0c120e', light: 'rgba(130,210,150,0.12)', door: '#243025', plaque: '#9ed9a8' },
+      { name: 'OUTDOORS', wall: '#0c1421', trim: '#2d3b4e', floor: '#0f1c14', light: 'rgba(150,190,255,0.13)', door: '#1e2938', plaque: '#b8d4ff' },
+      { name: 'MINES', wall: '#17171a', trim: '#4a3525', floor: '#101012', light: 'rgba(255,195,110,0.12)', door: '#38271a', plaque: '#e0a96d' },
+      { name: 'STAIRWELL', wall: '#191a1f', trim: '#484b59', floor: '#111216', light: 'rgba(210,215,235,0.12)', door: '#292b36', plaque: '#cfd4e6' },
+      { name: 'GLITCH', wall: '#07040d', trim: '#00f0ff', floor: '#0c0514', light: 'rgba(255,0,200,0.14)', door: '#120824', plaque: '#00f0ff' }
+    ];
 
-      ctx.fillStyle = '#090604';
-      ctx.fillRect(0, 0, w, h);
+    function drawSideRoom(doorNum, x, y, w, h) {
+      const floorIndex = Math.min(Math.floor((doorNum - 1) / 10), floors.length - 1);
+      const theme = floors[floorIndex];
+      const isGlitch = floorIndex === 6;
+      const isStairwell = floorIndex === 5;
+      const isOutdoors = floorIndex === 3;
+      const ry = y + (isStairwell ? ((doorNum - 1) % 10) * -14 : 0);
 
-      const rw = Math.min(w * 0.42, 340);
-      const rh = Math.min(h * 0.56, 440);
-      const rx = cx - rw / 2;
-      const ry = cy - rh / 2;
+      ctx.fillStyle = theme.wall;
+      ctx.fillRect(x, ry, w, h);
 
-      ctx.fillStyle = '#140d09';
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(rx, ry);
-      ctx.lineTo(rx, ry + rh);
-      ctx.lineTo(0, h);
-      ctx.fill();
+      if (!isOutdoors && !isGlitch) {
+        ctx.fillStyle = theme.trim;
+        ctx.fillRect(x, ry, w, 8);
+        ctx.fillRect(x, ry + h * 0.68, w, 4);
+      }
+      if (floorIndex === 2) {
+        ctx.fillStyle = '#1b261e';
+        for (let bx = x + 18; bx < x + w - 40; bx += 52) ctx.fillRect(bx, ry + h * 0.22, 36, h * 0.68);
+      }
+      if (floorIndex === 4) {
+        ctx.fillStyle = theme.trim;
+        ctx.fillRect(x + 10, ry + 8, 12, h - 24);
+        ctx.fillRect(x + w - 22, ry + 8, 12, h - 24);
+      }
+      if (isOutdoors) {
+        ctx.fillStyle = '#182538';
+        ctx.beginPath();
+        ctx.arc(x + w * 0.35, ry + h * 0.35, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      ctx.beginPath();
-      ctx.moveTo(w, 0);
-      ctx.lineTo(rx + rw, ry);
-      ctx.lineTo(rx + rw, ry + rh);
-      ctx.lineTo(w, h);
-      ctx.fill();
+      ctx.fillStyle = theme.floor;
+      ctx.fillRect(x, ry + h - 18, w, 240);
 
-      ctx.fillStyle = '#1b120c';
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      ctx.lineTo(rx, ry + rh);
-      ctx.lineTo(rx + rw, ry + rh);
-      ctx.lineTo(w, h);
-      ctx.fill();
-
-      ctx.fillStyle = '#24170f';
-      ctx.fillRect(rx, ry, rw, rh);
-
-      ctx.strokeStyle = '#3b2618';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(rx, ry, rw, rh);
-
-      const dw = rw * 0.46;
-      const dh = rh * 0.78;
-      const dx = cx - dw / 2;
-      const dy = ry + rh - dh;
-
-      ctx.fillStyle = '#2e1c11';
+      const dw = 68, dh = 132, dx = x + w - dw - 28, dy = ry + h - 18 - dh;
+      ctx.fillStyle = theme.door;
       ctx.fillRect(dx, dy, dw, dh);
-      ctx.strokeStyle = '#5c3c24';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = theme.trim;
+      ctx.lineWidth = isGlitch ? 2 : 3;
       ctx.strokeRect(dx, dy, dw, dh);
 
-      ctx.beginPath();
-      ctx.moveTo(cx, dy);
-      ctx.lineTo(cx, dy + dh);
-      ctx.stroke();
+      const pw = 42, ph = 18;
+      ctx.fillStyle = '#0d0907';
+      ctx.fillRect(dx + (dw - pw) / 2, dy + 16, pw, ph);
+      ctx.strokeStyle = theme.plaque;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(dx + (dw - pw) / 2, dy + 16, pw, ph);
 
-      const pw = dw * 0.46;
-      const ph = dh * 0.13;
-      ctx.fillStyle = '#17110c';
-      ctx.fillRect(cx - pw / 2, dy + dh * 0.16, pw, ph);
-      ctx.strokeStyle = '#d4af37';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(cx - pw / 2, dy + dh * 0.16, pw, ph);
-
-      ctx.fillStyle = '#d4af37';
-      ctx.font = `700 ${Math.floor(ph * 0.65)}px Oswald, sans-serif`;
+      ctx.fillStyle = theme.plaque;
+      ctx.font = '700 12px Oswald, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('0000', cx, dy + dh * 0.16 + ph / 2);
+      ctx.fillText(String(doorNum).padStart(4, '0'), dx + dw / 2, dy + 25);
 
-      const glow = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.55);
-      glow.addColorStop(0, `rgba(212, 145, 55, ${0.18 * flicker})`);
-      glow.addColorStop(0.5, `rgba(90, 50, 20, ${0.12 * flicker})`);
-      glow.addColorStop(1, 'rgba(5, 3, 2, 0.88)');
+      const glow = ctx.createRadialGradient(dx + dw / 2, dy + 30, 8, dx + dw / 2, dy + 60, 170);
+      glow.addColorStop(0, theme.light);
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillRect(x, ry, w, h);
 
-      requestAnimationFrame(drawRoom);
+      ctx.strokeStyle = isGlitch ? '#ff00c8' : '#080504';
+      ctx.lineWidth = isGlitch ? 1 : 4;
+      ctx.strokeRect(x, ry, w, h);
     }
-    requestAnimationFrame(drawRoom);
 
-    document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-US', {
-      month: 'short', day: 'numeric', year: 'numeric'
-    });
+    let scrollX = 0;
+    function animate() {
+      const w = canvas.width, h = canvas.height, roomW = 280, roomH = Math.min(h * 0.56, 360), baseY = (h - roomH) / 2;
+      ctx.fillStyle = '#070504';
+      ctx.fillRect(0, 0, w, h);
+      scrollX += 0.45;
+      const firstIndex = Math.floor(scrollX / roomW);
+      const offsetX = -(scrollX % roomW);
+      const visibleCount = Math.ceil(w / roomW) + 2;
+      for (let i = 0; i < visibleCount; i++) {
+        const doorNum = ((firstIndex + i) % 70) + 1;
+        drawSideRoom(doorNum, offsetX + i * roomW, baseY, roomW, roomH);
+      }
+      ctx.fillStyle = 'rgba(7,5,4,0.58)';
+      ctx.fillRect(0, 0, w, h);
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
 
+    document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     document.getElementById('streakCount').textContent = localStorage.getItem('doorsion_streak') || 0;
 
     function updateCountdown() {
@@ -379,6 +190,5 @@
     document.getElementById('unlimitedBtn').onclick = () => alert('Unlimited mode next');
     document.getElementById('archiveBtn').onclick = () => alert('Archive next');
   </script>
-
 </body>
 </html>
