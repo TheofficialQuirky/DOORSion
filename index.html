@@ -1,159 +1,205 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DOORSion</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #080504; color: #f5ebd6; font-family: 'Oswald', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 24px 20px; overflow-x: hidden; }
-    #bgCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
-    .topbar { width: 100%; max-width: 520px; display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; letter-spacing: 1px; color: #c4b299; text-transform: uppercase; text-shadow: 0 2px 6px #000; }
-    .topbar strong { color: #d4af37; }
-    .hub { width: 100%; max-width: 440px; text-align: center; margin: auto 0; }
-    .eyebrow { color: #d4af37; font-size: 0.95rem; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 4px; text-shadow: 0 2px 8px #000; }
-    h1 { font-size: 4.5rem; font-weight: 700; letter-spacing: 4px; line-height: 1; color: #f5ebd6; text-shadow: 0 6px 28px rgba(0,0,0,0.95); margin-bottom: 10px; }
-    h1 span { color: #d4af37; }
-    .subtitle { color: #c4b299; font-size: 1.05rem; font-weight: 300; letter-spacing: 0.5px; margin-bottom: 32px; text-shadow: 0 2px 8px #000; }
-    .menu { display: flex; flex-direction: column; gap: 10px; }
-    button { width: 100%; font-family: 'Oswald', sans-serif; border-radius: 8px; cursor: pointer; transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease; }
-    button:hover { transform: translateY(-2px); }
-    .btn-play { background: #d4af37; color: #0e0a08; border: none; padding: 16px 20px; font-size: 1.4rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; box-shadow: 0 8px 25px rgba(0,0,0,0.7); }
-    .btn-play:hover { background: #e3bf49; }
-    .btn-mode { background: rgba(18,13,10,0.88); color: #f5ebd6; border: 1px solid #4a3728; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; text-align: left; backdrop-filter: blur(4px); }
-    .btn-mode:hover { border-color: #d4af37; background: rgba(32,23,17,0.95); }
-    .mode-title { font-size: 1.15rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
-    .mode-desc { font-size: 0.9rem; font-weight: 300; color: #a6957c; }
-    .footer { width: 100%; max-width: 520px; text-align: center; font-size: 0.85rem; font-weight: 300; letter-spacing: 1px; color: #8a7860; text-transform: uppercase; text-shadow: 0 2px 6px #000; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; padding: 20px; }
-    .modal.open { display: flex; }
-    .modal-box { background: #18120e; border: 1px solid #d4af37; border-radius: 10px; max-width: 400px; width: 100%; padding: 24px; text-align: left; }
-    .modal-box h2 { color: #d4af37; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
-    .modal-box ul { padding-left: 18px; color: #a6957c; font-weight: 300; }
-    .modal-box li { margin-bottom: 8px; }
-  </style>
-</head>
-<body>
-  <canvas id="bgCanvas"></canvas>
-  <header class="topbar">
-    <span>Daily <strong>#1</strong></span>
-    <span>Next in <strong id="countdown">00:00:00</strong></span>
-    <span>Streak <strong id="streakCount">0</strong></span>
-  </header>
-  <main class="hub">
-    <div class="eyebrow">Roblox DOORS</div>
-    <h1>DOORS<span>ION</span></h1>
-    <p class="subtitle">Seven prompts. Advance up to 10 doors per answer.</p>
-    <div class="menu">
-      <button class="btn-play" id="playBtn">Play</button>
-      <button class="btn-mode" id="unlimitedBtn"><span class="mode-title">Unlimited</span><span class="mode-desc">Practice without waiting</span></button>
-      <button class="btn-mode" id="archiveBtn"><span class="mode-title">Archive</span><span class="mode-desc">Previous daily runs</span></button>
-      <button class="btn-mode" id="howToBtn"><span class="mode-title">How to Play</span><span class="mode-desc">Rules and scoring</span></button>
-    </div>
-  </main>
-  <footer class="footer"><span id="todayDate"></span></footer>
-  <div class="modal" id="howToModal">
-    <div class="modal-box">
-      <h2>How to Play</h2>
-      <ul>
-        <li>Answer 7 prompts based on Roblox DOORS.</li>
-        <li>Obvious answers advance 1 door; rare answers advance up to 10 doors.</li>
-        <li>Every 10 doors enters a new floor.</li>
-      </ul>
-    </div>
-  </div>
   <script>
     const canvas = document.getElementById('bgCanvas');
     const ctx = canvas.getContext('2d');
     function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     window.addEventListener('resize', resize);
     resize();
-
     const floors = [
-      { name: 'BACKDOOR', wall: '#1f160d', trim: '#593c1f', floor: '#120c07', light: 'rgba(255,175,60,0.14)', door: '#362312', plaque: '#ffb347' },
-      { name: 'HOTEL', wall: '#24140e', trim: '#6e4726', floor: '#140a07', light: 'rgba(212,175,55,0.14)', door: '#3d2214', plaque: '#d4af37' },
-      { name: 'ARCHIVES', wall: '#141c17', trim: '#3d4f3e', floor: '#0c120e', light: 'rgba(130,210,150,0.12)', door: '#243025', plaque: '#9ed9a8' },
-      { name: 'OUTDOORS', wall: '#0c1421', trim: '#2d3b4e', floor: '#0f1c14', light: 'rgba(150,190,255,0.13)', door: '#1e2938', plaque: '#b8d4ff' },
-      { name: 'MINES', wall: '#17171a', trim: '#4a3525', floor: '#101012', light: 'rgba(255,195,110,0.12)', door: '#38271a', plaque: '#e0a96d' },
-      { name: 'STAIRWELL', wall: '#191a1f', trim: '#484b59', floor: '#111216', light: 'rgba(210,215,235,0.12)', door: '#292b36', plaque: '#cfd4e6' },
-      { name: 'GLITCH', wall: '#07040d', trim: '#00f0ff', floor: '#0c0514', light: 'rgba(255,0,200,0.14)', door: '#120824', plaque: '#00f0ff' }
+      { wall: '#1f150c', wainscot: '#140d07', trim: '#6b4724', floor: '#0f0905', carpet: '#4a2511', door: '#362111', plaque: '#ffb347', beam: 'rgba(255,175,60,0.09)' },
+      { wall: '#26140e', wainscot: '#170b07', trim: '#7a4d28', floor: '#120806', carpet: '#5c1919', door: '#422314', plaque: '#d4af37', beam: 'rgba(255,205,110,0.09)' },
+      { wall: '#131c16', wainscot: '#0b120d', trim: '#3e5440', floor: '#090f0b', carpet: '#1f3b28', door: '#212e23', plaque: '#9ed9a8', beam: 'rgba(130,220,150,0.08)' },
+      { wall: '#0a121f', wainscot: '#0a121f', trim: '#2e3e54', floor: '#0d1a12', carpet: '#1c2633', door: '#1c2736', plaque: '#b8d4ff', beam: 'rgba(160,200,255,0.07)' },
+      { wall: '#151519', wainscot: '#0e0e12', trim: '#4f3724', floor: '#0d0d10', carpet: '#2b241e', door: '#362417', plaque: '#e0a96d', beam: 'rgba(255,190,100,0.08)' },
+      { wall: '#181920', wainscot: '#101117', trim: '#4b4f61', floor: '#0e0f14', carpet: '#2c2f3d', door: '#262936', plaque: '#cfd4e6', beam: 'rgba(210,220,245,0.08)' },
+      { wall: '#06030d', wainscot: '#06030d', trim: '#00f0ff', floor: '#0b0414', carpet: '#ff00c8', door: '#130726', plaque: '#00f0ff', beam: 'rgba(0,240,255,0.09)' }
     ];
-
-    function drawSideRoom(doorNum, x, y, w, h) {
-      const floorIndex = Math.min(Math.floor((doorNum - 1) / 10), floors.length - 1);
-      const theme = floors[floorIndex];
-      const isGlitch = floorIndex === 6;
-      const isStairwell = floorIndex === 5;
-      const isOutdoors = floorIndex === 3;
-      const ry = y + (isStairwell ? ((doorNum - 1) % 10) * -14 : 0);
-
-      ctx.fillStyle = theme.wall;
-      ctx.fillRect(x, ry, w, h);
-
-      if (!isOutdoors && !isGlitch) {
-        ctx.fillStyle = theme.trim;
-        ctx.fillRect(x, ry, w, 8);
-        ctx.fillRect(x, ry + h * 0.68, w, 4);
-      }
-      if (floorIndex === 2) {
-        ctx.fillStyle = '#1b261e';
-        for (let bx = x + 18; bx < x + w - 40; bx += 52) ctx.fillRect(bx, ry + h * 0.22, 36, h * 0.68);
-      }
-      if (floorIndex === 4) {
-        ctx.fillStyle = theme.trim;
-        ctx.fillRect(x + 10, ry + 8, 12, h - 24);
-        ctx.fillRect(x + w - 22, ry + 8, 12, h - 24);
-      }
-      if (isOutdoors) {
-        ctx.fillStyle = '#182538';
-        ctx.beginPath();
-        ctx.arc(x + w * 0.35, ry + h * 0.35, 22, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.fillStyle = theme.floor;
-      ctx.fillRect(x, ry + h - 18, w, 240);
-
-      const dw = 68, dh = 132, dx = x + w - dw - 28, dy = ry + h - 18 - dh;
+    function drawDoor(dx, dy, dw, dh, theme, doorNum, isGlitch) {
+      ctx.fillStyle = '#0a0604';
+      ctx.fillRect(dx - 5, dy - 5, dw + 10, dh + 5);
       ctx.fillStyle = theme.door;
       ctx.fillRect(dx, dy, dw, dh);
       ctx.strokeStyle = theme.trim;
-      ctx.lineWidth = isGlitch ? 2 : 3;
+      ctx.lineWidth = 2;
       ctx.strokeRect(dx, dy, dw, dh);
-
-      const pw = 42, ph = 18;
+      const half = dw / 2;
+      ctx.beginPath();
+      ctx.moveTo(dx + half, dy);
+      ctx.lineTo(dx + half, dy + dh);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(dx + 6, dy + 8, half - 12, dh * 0.34);
+      ctx.strokeRect(dx + 6, dy + dh * 0.48, half - 12, dh * 0.42);
+      ctx.strokeRect(dx + half + 6, dy + 8, half - 12, dh * 0.34);
+      ctx.strokeRect(dx + half + 6, dy + dh * 0.48, half - 12, dh * 0.42);
+      ctx.fillStyle = theme.plaque;
+      ctx.beginPath();
+      ctx.arc(dx + half - 6, dy + dh * 0.56, 2.5, 0, Math.PI * 2);
+      ctx.arc(dx + half + 6, dy + dh * 0.56, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      const pw = 44, ph = 18;
+      const px = dx + (dw - pw) / 2, py = dy + 18;
       ctx.fillStyle = '#0d0907';
-      ctx.fillRect(dx + (dw - pw) / 2, dy + 16, pw, ph);
+      ctx.fillRect(px, py, pw, ph);
       ctx.strokeStyle = theme.plaque;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(dx + (dw - pw) / 2, dy + 16, pw, ph);
-
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(px, py, pw, ph);
       ctx.fillStyle = theme.plaque;
       ctx.font = '700 12px Oswald, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(doorNum).padStart(4, '0'), dx + dw / 2, dy + 25);
-
-      const glow = ctx.createRadialGradient(dx + dw / 2, dy + 30, 8, dx + dw / 2, dy + 60, 170);
-      glow.addColorStop(0, theme.light);
-      glow.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(x, ry, w, h);
-
-      ctx.strokeStyle = isGlitch ? '#ff00c8' : '#080504';
-      ctx.lineWidth = isGlitch ? 1 : 4;
-      ctx.strokeRect(x, ry, w, h);
+      ctx.fillText(String(doorNum).padStart(4, '0'), dx + half, py + ph / 2 + 0.5);
+      if (isGlitch) {
+        ctx.strokeStyle = '#ff00c8';
+        ctx.strokeRect(dx + 4, dy - 3, dw, dh);
+      }
     }
-
+    function drawSideRoom(doorNum, x, y, w, h) {
+      const f = Math.min(Math.floor((doorNum - 1) / 10), floors.length - 1);
+      const t = floors[f];
+      const isStairwell = f === 5, isOutdoors = f === 3, isMines = f === 4, isGlitch = f === 6;
+      const ry = y + (isStairwell ? ((doorNum - 1) % 10) * -14 : 0);
+      const floorY = ry + h - 26;
+      ctx.fillStyle = t.wall;
+      ctx.fillRect(x, ry, w, h);
+      if (!isOutdoors && !isGlitch) {
+        ctx.fillStyle = t.wainscot;
+        ctx.fillRect(x, ry + h * 0.58, w, h * 0.42);
+        ctx.fillStyle = t.trim;
+        ctx.fillRect(x, ry, w, 10);
+        ctx.fillRect(x, ry + h * 0.58, w, 4);
+      }
+      if (f === 0) {
+        ctx.fillStyle = '#2b1c0e';
+        ctx.fillRect(x + 28, floorY - 125, 34, 125);
+        ctx.strokeStyle = t.trim;
+        ctx.strokeRect(x + 28, floorY - 125, 34, 125);
+        ctx.fillStyle = '#0d0907';
+        ctx.beginPath();
+        ctx.arc(x + 45, floorY - 104, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffb347';
+        ctx.stroke();
+        ctx.fillStyle = '#ffb347';
+        ctx.fillRect(x + 92, floorY - 76, 8, 22);
+      }
+      if (f === 1) {
+        ctx.fillStyle = '#2b160d';
+        ctx.fillRect(x + 22, floorY - 122, 48, 122);
+        ctx.strokeStyle = t.trim;
+        ctx.strokeRect(x + 22, floorY - 122, 48, 122);
+        ctx.beginPath();
+        ctx.moveTo(x + 46, floorY - 122);
+        ctx.lineTo(x + 46, floorY);
+        ctx.stroke();
+        ctx.fillStyle = '#140b08';
+        ctx.fillRect(x + 92, ry + 54, 46, 36);
+        ctx.strokeStyle = '#d4af37';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 92, ry + 54, 46, 36);
+      }
+      if (f === 2) {
+        const colors = ['#6e2b2b', '#2b4f6e', '#6e5a2b', '#3a6e2b'];
+        for (let bx = x + 18; bx < x + 145; bx += 62) {
+          ctx.fillStyle = '#1a241c';
+          ctx.fillRect(bx, floorY - 148, 52, 148);
+          ctx.strokeStyle = t.trim;
+          ctx.strokeRect(bx, floorY - 148, 52, 148);
+          for (let row = 0; row < 4; row++) {
+            const sy = floorY - 142 + row * 35;
+            ctx.fillStyle = t.trim;
+            ctx.fillRect(bx, sy + 28, 52, 3);
+            for (let b = 0; b < 6; b++) {
+              ctx.fillStyle = colors[(b + row + doorNum) % colors.length];
+              ctx.fillRect(bx + 5 + b * 7, sy + 6, 5, 22);
+            }
+          }
+        }
+      }
+      if (isOutdoors) {
+        ctx.fillStyle = '#d8e6ff';
+        ctx.beginPath();
+        ctx.arc(x + 56, ry + 58, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#122918';
+        ctx.fillRect(x + 14, floorY - 42, 130, 42);
+        ctx.strokeStyle = '#2e3e54';
+        for (let fx = x + 14; fx < x + 150; fx += 14) {
+          ctx.beginPath();
+          ctx.moveTo(fx, floorY - 62);
+          ctx.lineTo(fx, floorY);
+          ctx.stroke();
+        }
+      }
+      if (isMines) {
+        ctx.fillStyle = '#0b0b0e';
+        ctx.beginPath();
+        ctx.moveTo(x, ry);
+        ctx.lineTo(x + w * 0.3, ry + 26);
+        ctx.lineTo(x + w * 0.7, ry + 14);
+        ctx.lineTo(x + w, ry + 28);
+        ctx.lineTo(x + w, ry);
+        ctx.fill();
+        ctx.fillStyle = t.trim;
+        ctx.fillRect(x + 12, ry + 10, 14, h - 36);
+        ctx.fillRect(x + 145, ry + 10, 14, h - 36);
+        ctx.fillRect(x + 12, ry + 22, 147, 12);
+        ctx.fillStyle = '#38d9ff';
+        ctx.beginPath();
+        ctx.moveTo(x + 74, floorY);
+        ctx.lineTo(x + 82, floorY - 22);
+        ctx.lineTo(x + 90, floorY);
+        ctx.fill();
+      }
+      if (isStairwell) {
+        ctx.fillStyle = t.trim;
+        for (let s = 0; s < 5; s++) ctx.fillRect(x + s * 28, floorY + 14 - s * 3, 28, 12);
+      }
+      if (isGlitch) {
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 28, ry + 48, 38, 38);
+        ctx.strokeStyle = '#ff00c8';
+        ctx.strokeRect(x + 36, ry + 56, 38, 38);
+      }
+      ctx.fillStyle = t.floor;
+      ctx.fillRect(x, floorY, w, 260);
+      ctx.fillStyle = t.carpet;
+      ctx.fillRect(x, floorY, w, 6);
+      const dw = 74, dh = 140;
+      drawDoor(x + w - dw - 24, floorY - dh, dw, dh, t, doorNum, isGlitch);
+      if (!isOutdoors && !isGlitch) {
+        const lx = x + w * 0.45;
+        ctx.strokeStyle = t.trim;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(lx, ry + 10);
+        ctx.lineTo(lx, ry + 34);
+        ctx.stroke();
+        ctx.fillStyle = t.plaque;
+        ctx.beginPath();
+        ctx.arc(lx, ry + 36, 4, 0, Math.PI * 2);
+        ctx.fill();
+        const cone = ctx.createLinearGradient(lx, ry + 36, lx, floorY);
+        cone.addColorStop(0, t.beam);
+        cone.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = cone;
+        ctx.beginPath();
+        ctx.moveTo(lx - 6, ry + 36);
+        ctx.lineTo(lx + 6, ry + 36);
+        ctx.lineTo(lx + 95, floorY);
+        ctx.lineTo(lx - 95, floorY);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#070504';
+      ctx.fillRect(x + w - 4, ry, 4, h);
+    }
     let scrollX = 0;
     function animate() {
-      const w = canvas.width, h = canvas.height, roomW = 280, roomH = Math.min(h * 0.56, 360), baseY = (h - roomH) / 2;
+      const w = canvas.width, h = canvas.height, roomW = 300, roomH = Math.min(h * 0.58, 370), baseY = (h - roomH) / 2;
       ctx.fillStyle = '#070504';
       ctx.fillRect(0, 0, w, h);
-      scrollX += 0.45;
+      scrollX += 0.5;
       const firstIndex = Math.floor(scrollX / roomW);
       const offsetX = -(scrollX % roomW);
       const visibleCount = Math.ceil(w / roomW) + 2;
@@ -161,15 +207,13 @@
         const doorNum = ((firstIndex + i) % 70) + 1;
         drawSideRoom(doorNum, offsetX + i * roomW, baseY, roomW, roomH);
       }
-      ctx.fillStyle = 'rgba(7,5,4,0.58)';
+      ctx.fillStyle = 'rgba(7,5,4,0.48)';
       ctx.fillRect(0, 0, w, h);
       requestAnimationFrame(animate);
     }
     requestAnimationFrame(animate);
-
     document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     document.getElementById('streakCount').textContent = localStorage.getItem('doorsion_streak') || 0;
-
     function updateCountdown() {
       const now = new Date();
       const tomorrow = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
@@ -181,11 +225,9 @@
     }
     updateCountdown();
     setInterval(updateCountdown, 1000);
-
     const modal = document.getElementById('howToModal');
     document.getElementById('howToBtn').onclick = () => modal.classList.add('open');
     modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
-
     document.getElementById('playBtn').onclick = () => alert('Daily game next');
     document.getElementById('unlimitedBtn').onclick = () => alert('Unlimited mode next');
     document.getElementById('archiveBtn').onclick = () => alert('Archive next');
