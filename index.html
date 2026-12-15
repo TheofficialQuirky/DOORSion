@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DOORSion</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&family=Zalando+Sans:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -15,90 +15,150 @@
     }
 
     body {
-      background: #0e0a08;
+      background:
+        radial-gradient(circle at 50% 25%, #2b1d14 0%, #120c09 55%, #080504 100%);
       color: #f5ebd6;
       font-family: 'Oswald', sans-serif;
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 20px;
+      justify-content: space-between;
+      padding: 24px 20px;
     }
 
-    .card {
-      background: #18120e;
-      border: 2px solid #8c6d46;
-      border-radius: 10px;
-      max-width: 420px;
+    .topbar {
       width: 100%;
-      padding: 32px 24px;
-      text-align: center;
+      max-width: 520px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      color: #a6957c;
+      text-transform: uppercase;
     }
 
-    .badge {
-      display: inline-block;
-      border: 1px solid #8c6d46;
+    .topbar strong {
       color: #d4af37;
-      font-size: 0.9rem;
-      letter-spacing: 2px;
-      padding: 4px 12px;
-      margin-bottom: 14px;
+    }
+
+    .hub {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      margin: auto 0;
+    }
+
+    .eyebrow {
+      color: #d4af37;
+      font-size: 0.95rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
     }
 
     h1 {
-      font-size: 3.2rem;
-      letter-spacing: 2px;
-      color: #d4af37;
+      font-size: 4.5rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      line-height: 1;
+      color: #f5ebd6;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.85);
       margin-bottom: 10px;
     }
 
-    p {
+    h1 span {
+      color: #d4af37;
+    }
+
+    .subtitle {
       color: #a6957c;
-      font-size: 1rem;
-      font-weight: 400;
-      margin-bottom: 24px;
+      font-size: 1.05rem;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+      margin-bottom: 32px;
+    }
+
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     button {
       width: 100%;
-      padding: 12px;
       font-family: 'Oswald', sans-serif;
-      font-size: 1.1rem;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn-primary {
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-play {
       background: #d4af37;
       color: #0e0a08;
       border: none;
+      padding: 16px 20px;
+      font-size: 1.4rem;
       font-weight: 700;
-      margin-bottom: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      box-shadow: 0 8px 25px rgba(212, 175, 55, 0.25);
     }
 
-    .btn-secondary {
-      background: transparent;
+    .btn-play:hover {
+      background: #e3bf49;
+    }
+
+    .btn-mode {
+      background: rgba(24, 18, 14, 0.85);
       color: #f5ebd6;
-      border: 1px solid #8c6d46;
-    }
-
-    .meta {
+      border: 1px solid #3a2b20;
+      padding: 14px 18px;
       display: flex;
       justify-content: space-between;
-      margin-top: 24px;
-      padding-top: 16px;
-      border-top: 1px solid #2b211a;
+      align-items: center;
+      text-align: left;
+    }
+
+    .btn-mode:hover {
+      border-color: #d4af37;
+      background: rgba(36, 27, 20, 0.95);
+    }
+
+    .mode-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .mode-desc {
       font-size: 0.9rem;
+      font-weight: 300;
       color: #a6957c;
+    }
+
+    .footer {
+      width: 100%;
+      max-width: 520px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 300;
+      letter-spacing: 1px;
+      color: #6e5f4b;
+      text-transform: uppercase;
     }
 
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.85);
       align-items: center;
       justify-content: center;
       padding: 20px;
@@ -120,12 +180,15 @@
 
     .modal-box h2 {
       color: #d4af37;
+      letter-spacing: 1px;
+      text-transform: uppercase;
       margin-bottom: 12px;
     }
 
     .modal-box ul {
       padding-left: 18px;
       color: #a6957c;
+      font-weight: 300;
     }
 
     .modal-box li {
@@ -135,19 +198,40 @@
 </head>
 <body>
 
-  <main class="card">
-    <div class="badge">DAILY #1</div>
-    <h1>DOORSION</h1>
-    <p>Name the rarest items, entities, and secrets in Roblox DOORS.</p>
+  <header class="topbar">
+    <span>Daily <strong>#1</strong></span>
+    <span>Next in <strong id="countdown">00:00:00</strong></span>
+    <span>Streak <strong id="streakCount">0</strong></span>
+  </header>
 
-    <button class="btn-primary" id="playBtn">Play</button>
-    <button class="btn-secondary" id="howToBtn">How to Play</button>
+  <main class="hub">
+    <div class="eyebrow">Roblox DOORS</div>
+    <h1>DOORS<span>ION</span></h1>
+    <p class="subtitle">Seven prompts. Rare answers score higher.</p>
 
-    <div class="meta">
-      <span id="todayDate"></span>
-      <span>Streak: <strong id="streakCount">0</strong></span>
+    <div class="menu">
+      <button class="btn-play" id="playBtn">Play</button>
+
+      <button class="btn-mode" id="unlimitedBtn">
+        <span class="mode-title">Unlimited</span>
+        <span class="mode-desc">Practice without waiting</span>
+      </button>
+
+      <button class="btn-mode" id="archiveBtn">
+        <span class="mode-title">Archive</span>
+        <span class="mode-desc">Previous daily runs</span>
+      </button>
+
+      <button class="btn-mode" id="howToBtn">
+        <span class="mode-title">How to Play</span>
+        <span class="mode-desc">Rules and scoring</span>
+      </button>
     </div>
   </main>
+
+  <footer class="footer">
+    <span id="todayDate"></span>
+  </footer>
 
   <div class="modal" id="howToModal">
     <div class="modal-box">
@@ -167,13 +251,25 @@
 
     document.getElementById('streakCount').textContent = localStorage.getItem('doorsion_streak') || 0;
 
+    function updateCountdown() {
+      const now = new Date();
+      const tomorrow = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+      const diff = tomorrow - now;
+      const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      document.getElementById('countdown').textContent = `${h}:${m}:${s}`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
     const modal = document.getElementById('howToModal');
     document.getElementById('howToBtn').onclick = () => modal.classList.add('open');
     modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
 
-    document.getElementById('playBtn').onclick = () => {
-      alert('Game screen next');
-    };
+    document.getElementById('playBtn').onclick = () => alert('Daily game next');
+    document.getElementById('unlimitedBtn').onclick = () => alert('Unlimited mode next');
+    document.getElementById('archiveBtn').onclick = () => alert('Archive next');
   </script>
 
 </body>
