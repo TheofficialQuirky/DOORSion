@@ -13,9 +13,9 @@
     .bg-viewport { position: fixed; inset: 0; z-index: -1; display: flex; align-items: center; perspective: 550px; overflow: hidden; }
     .track { display: flex; height: 420px; transform-style: preserve-3d; will-change: transform; }
     .segment { min-width: 240px; height: 100%; position: relative; transform-style: preserve-3d; }
-    .wall { position: absolute; inset: 45px 0; background: url('backdoor-wall.png') repeat center / 180px; filter: brightness(0.65); }
-    .ceiling { position: absolute; top: 0; left: 0; right: 0; height: 95px; background: url('backdoor-floor.png') repeat center / 160px; transform-origin: top center; transform: rotateX(-68deg); filter: brightness(0.45); }
-    .floor { position: absolute; bottom: 0; left: 0; right: 0; height: 110px; background: url('backdoor-floor.png') repeat center / 160px; transform-origin: bottom center; transform: rotateX(68deg); filter: brightness(0.7); }
+    .wall { position: absolute; inset: 45px 0; background: #1f150c url('backdoor-wall.png') repeat center / 90px; filter: brightness(0.65); }
+    .ceiling { position: absolute; top: 0; left: 0; right: 0; height: 95px; background: #120c07 url('backdoor-floor.png') repeat center / 80px; transform-origin: top center; transform: rotateX(-68deg); filter: brightness(0.45); }
+    .floor { position: absolute; bottom: 0; left: 0; right: 0; height: 110px; background: #120c07 url('backdoor-floor.png') repeat center / 80px; transform-origin: bottom center; transform: rotateX(68deg); filter: brightness(0.7); }
     .step-mark { position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); color: rgba(212,175,55,0.45); font-size: 0.85rem; letter-spacing: 2px; }
     .vacuum-crack { position: absolute; top: 0; bottom: 0; right: -18px; width: 36px; z-index: 3; background: #030205; clip-path: polygon(45% 0%, 75% 14%, 25% 28%, 85% 44%, 20% 60%, 80% 76%, 30% 90%, 60% 100%, 20% 100%, 5% 88%, 55% 74%, 0% 58%, 60% 42%, 10% 26%, 50% 12%, 25% 0%); filter: drop-shadow(0 0 10px #a855f7) drop-shadow(0 0 4px #ffb347); }
     .vignette { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(circle, rgba(8,5,4,0.3) 10%, rgba(5,3,2,0.88) 90%); }
