@@ -12,13 +12,13 @@
     body { background: #080504; color: #f5ebd6; font-family: 'Oswald', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 24px 20px; overflow: hidden; }
     .bg-viewport { position: fixed; inset: 0; z-index: -1; display: flex; align-items: center; perspective: 550px; overflow: hidden; }
     .track { display: flex; height: 420px; transform-style: preserve-3d; will-change: transform; }
-    .room { min-width: 320px; height: 100%; position: relative; transform-style: preserve-3d; border-right: 4px solid #080504; }
-    .wall { position: absolute; inset: 45px 0; background: url('backdoor-wall.png') repeat center / 180px; filter: brightness(0.65); }
-    .ceiling { position: absolute; top: 0; left: 0; right: 0; height: 95px; background: url('backdoor-floor.png') repeat center / 160px; transform-origin: top center; transform: rotateX(-68deg); filter: brightness(0.45); }
-    .floor { position: absolute; bottom: 0; left: 0; right: 0; height: 110px; background: url('backdoor-floor.png') repeat center / 160px; transform-origin: bottom center; transform: rotateX(68deg); filter: brightness(0.7); }
-    .door { position: absolute; bottom: 45px; right: 36px; width: 84px; height: 165px; background: #29180b; border: 3px solid #6b4724; display: flex; justify-content: center; padding-top: 18px; }
-    .plaque { background: #0d0907; border: 1px solid #ffb347; color: #ffb347; padding: 2px 10px; height: 24px; font-weight: 700; font-size: 14px; letter-spacing: 1px; }
-    .vignette { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(circle, rgba(8,5,4,0.35) 10%, rgba(5,3,2,0.88) 90%); }
+    .segment { min-width: 240px; height: 100%; position: relative; transform-style: preserve-3d; }
+    .wall { position: absolute; inset: 45px 0; background: url('assets/backdoor-wall.png') repeat center / 180px; filter: brightness(0.65); }
+    .ceiling { position: absolute; top: 0; left: 0; right: 0; height: 95px; background: url('assets/backdoor-floor.png') repeat center / 160px; transform-origin: top center; transform: rotateX(-68deg); filter: brightness(0.45); }
+    .floor { position: absolute; bottom: 0; left: 0; right: 0; height: 110px; background: url('assets/backdoor-floor.png') repeat center / 160px; transform-origin: bottom center; transform: rotateX(68deg); filter: brightness(0.7); }
+    .step-mark { position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); color: rgba(212,175,55,0.45); font-size: 0.85rem; letter-spacing: 2px; }
+    .vacuum-crack { position: absolute; top: 0; bottom: 0; right: -18px; width: 36px; z-index: 3; background: #030205; clip-path: polygon(45% 0%, 75% 14%, 25% 28%, 85% 44%, 20% 60%, 80% 76%, 30% 90%, 60% 100%, 20% 100%, 5% 88%, 55% 74%, 0% 58%, 60% 42%, 10% 26%, 50% 12%, 25% 0%); filter: drop-shadow(0 0 10px #a855f7) drop-shadow(0 0 4px #ffb347); }
+    .vignette { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(circle, rgba(8,5,4,0.3) 10%, rgba(5,3,2,0.88) 90%); }
     .topbar { width: 100%; max-width: 520px; display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; letter-spacing: 1px; color: #c4b299; text-transform: uppercase; }
     .topbar strong { color: #d4af37; }
     .hub { width: 100%; max-width: 440px; text-align: center; margin: auto 0; }
@@ -52,7 +52,7 @@
   <main class="hub">
     <div class="eyebrow">Roblox DOORS</div>
     <h1>DOORS<span>ION</span></h1>
-    <p class="subtitle">Seven prompts. Advance up to 10 doors per answer.</p>
+    <p class="subtitle">Seven prompts. Step deeper through the floors.</p>
     <div class="menu">
       <button class="btn-play" id="playBtn">Play</button>
       <button class="btn-mode" id="unlimitedBtn"><span class="mode-title">Unlimited</span><span class="mode-desc">Practice without waiting</span></button>
@@ -66,24 +66,25 @@
       <h2>How to Play</h2>
       <ul>
         <li>Answer 7 prompts based on Roblox DOORS.</li>
-        <li>Obvious answers advance 1 door; rare answers advance up to 10 doors.</li>
-        <li>Every 10 doors enters a new floor.</li>
+        <li>Obvious answers move 1 step; rare answers move up to 10 steps.</li>
+        <li>Cross a Vacuum Crack every 10 steps to enter the next floor.</li>
       </ul>
     </div>
   </div>
   <script>
     const track = document.getElementById('track');
     for (let i = 1; i <= 20; i++) {
-      const num = ((i - 1) % 10) + 1;
-      const room = document.createElement('div');
-      room.className = 'room';
-      room.innerHTML = `<div class="ceiling"></div><div class="wall"></div><div class="floor"></div><div class="door"><div class="plaque">${String(num).padStart(4, '0')}</div></div>`;
-      track.appendChild(room);
+      const step = ((i - 1) % 10) + 1;
+      const seg = document.createElement('div');
+      seg.className = 'segment';
+      const crack = step === 10 ? '<div class="vacuum-crack"></div>' : '';
+      seg.innerHTML = `<div class="ceiling"></div><div class="wall"></div><div class="floor"></div><div class="step-mark">${String(step).padStart(2, '0')}</div>${crack}`;
+      track.appendChild(seg);
     }
     let scrollX = 0;
     function animate() {
       scrollX += 0.6;
-      if (scrollX >= 3200) scrollX = 0;
+      if (scrollX >= 2400) scrollX = 0;
       track.style.transform = `translateX(${-scrollX}px)`;
       requestAnimationFrame(animate);
     }
