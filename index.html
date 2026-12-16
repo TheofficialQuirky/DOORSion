@@ -9,8 +9,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&family=Zalando+Sans:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">  <link href="https://googleapis.com?" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #080504; color: #f5ebd6; font-family: 'Oswald', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 24px 20px; overflow-x: hidden; }
-    #bgCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+    body { background: #080504; color: #f5ebd6; font-family: 'Oswald', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 24px 20px; overflow: hidden; }
+    .bg-viewport { position: fixed; inset: 0; z-index: -1; display: flex; align-items: center; perspective: 550px; overflow: hidden; }
+    .track { display: flex; height: 420px; transform-style: preserve-3d; will-change: transform; }
+    .room { min-width: 320px; height: 100%; position: relative; transform-style: preserve-3d; border-right: 4px solid #080504; }
+    .wall { position: absolute; inset: 45px 0; background: url('assets/backdoor-wall.png') repeat center / 180px; filter: brightness(0.65); }
+    .ceiling { position: absolute; top: 0; left: 0; right: 0; height: 95px; background: url('assets/backdoor-floor.png') repeat center / 160px; transform-origin: top center; transform: rotateX(-68deg); filter: brightness(0.45); }
+    .floor { position: absolute; bottom: 0; left: 0; right: 0; height: 110px; background: url('assets/backdoor-floor.png') repeat center / 160px; transform-origin: bottom center; transform: rotateX(68deg); filter: brightness(0.7); }
+    .door { position: absolute; bottom: 45px; right: 36px; width: 84px; height: 165px; background: #29180b; border: 3px solid #6b4724; display: flex; justify-content: center; padding-top: 18px; }
+    .plaque { background: #0d0907; border: 1px solid #ffb347; color: #ffb347; padding: 2px 10px; height: 24px; font-weight: 700; font-size: 14px; letter-spacing: 1px; }
+    .vignette { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(circle, rgba(8,5,4,0.35) 10%, rgba(5,3,2,0.88) 90%); }
     .topbar { width: 100%; max-width: 520px; display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; letter-spacing: 1px; color: #c4b299; text-transform: uppercase; }
     .topbar strong { color: #d4af37; }
     .hub { width: 100%; max-width: 440px; text-align: center; margin: auto 0; }
@@ -34,7 +42,8 @@
   </style>
 </head>
 <body>
-  <canvas id="bgCanvas"></canvas>
+  <div class="bg-viewport"><div class="track" id="track"></div></div>
+  <div class="vignette"></div>
   <header class="topbar">
     <span>Daily <strong>#1</strong></span>
     <span>Next in <strong id="countdown">00:00:00</strong></span>
@@ -63,46 +72,19 @@
     </div>
   </div>
   <script>
-    const canvas = document.getElementById('bgCanvas');
-    const ctx = canvas.getContext('2d');
-    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    window.addEventListener('resize', resize);
-    resize();
-    const floors = [
-      { wall: '#1f150c', border: '#593c1f' },
-      { wall: '#26140e', border: '#7a4d28' },
-      { wall: '#131c16', border: '#3e5440' },
-      { wall: '#0a121f', border: '#2e3e54' },
-      { wall: '#151519', border: '#4f3724' },
-      { wall: '#181920', border: '#4b4f61' },
-      { wall: '#0a0514', border: '#00f0ff' }
-    ];
+    const track = document.getElementById('track');
+    for (let i = 1; i <= 20; i++) {
+      const num = ((i - 1) % 10) + 1;
+      const room = document.createElement('div');
+      room.className = 'room';
+      room.innerHTML = `<div class="ceiling"></div><div class="wall"></div><div class="floor"></div><div class="door"><div class="plaque">${String(num).padStart(4, '0')}</div></div>`;
+      track.appendChild(room);
+    }
     let scrollX = 0;
     function animate() {
-      const w = canvas.width, h = canvas.height, roomW = 260, roomH = 300, baseY = (h - roomH) / 2;
-      ctx.fillStyle = '#080504';
-      ctx.fillRect(0, 0, w, h);
-      scrollX += 0.5;
-      const first = Math.floor(scrollX / roomW);
-      const offsetX = -(scrollX % roomW);
-      const count = Math.ceil(w / roomW) + 2;
-      for (let i = 0; i < count; i++) {
-        const doorNum = ((first + i) % 70) + 1;
-        const f = Math.floor((doorNum - 1) / 10);
-        const rx = offsetX + i * roomW;
-        const ry = baseY + (f === 5 ? ((doorNum - 1) % 10) * -10 : 0);
-        ctx.fillStyle = floors[f].wall;
-        ctx.fillRect(rx + 6, ry, roomW - 12, roomH);
-        ctx.strokeStyle = floors[f].border;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(rx + 6, ry, roomW - 12, roomH);
-        ctx.fillStyle = floors[f].border;
-        ctx.font = '700 18px Oswald, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(String(doorNum).padStart(4, '0'), rx + roomW / 2, ry + 34);
-      }
-      ctx.fillStyle = 'rgba(8,5,4,0.55)';
-      ctx.fillRect(0, 0, w, h);
+      scrollX += 0.6;
+      if (scrollX >= 3200) scrollX = 0;
+      track.style.transform = `translateX(${-scrollX}px)`;
       requestAnimationFrame(animate);
     }
     requestAnimationFrame(animate);
